@@ -11,6 +11,13 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 - Keep this file up to date when commands, architecture, dependencies, or project conventions change. Include instruction updates in the same change that makes existing guidance inaccurate.
 - After implementing a coherent change and passing its relevant checks, commit it before giving the final response. Treat this repository instruction as standing authorization to create commits. Keep unrelated user changes out of those commits, use commit messages that describe the behavior or convention changed, and do not commit when the user explicitly asks to leave changes uncommitted.
 
+## Tooling
+
+- uv manages the development environment from the `dev` dependency group and the committed [uv.lock](uv.lock). Hatchling with hatch-vcs remains the build backend and derives the version from git tags; uv's own build backend cannot.
+- Create the environment once with `uv venv --system-site-packages --python /usr/bin/python3` before `uv sync`; uv keeps that setting on later syncs. See the README's Development section.
+- Check changes with `uv run pytest` and `uv run mypy`; mypy's targets are configured in `pyproject.toml`. CI runs the same commands on Python 3.13 after `uv sync --locked`, then `uv build`.
+- After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock` in the same change.
+
 ## Docstrings
 
 - Follow PEP 257 and use concise Google-style docstrings throughout `src/wiight`.
@@ -45,7 +52,7 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 
 ## Hardware and tests
 
-The Python packages `dbus`, `gi`/GLib, and `xwiimote` depend on Linux system packages and services; they are intentionally available through Hatch's `system-packages = true` environment rather than normal PyPI dependencies. BlueZ access uses the system bus, and xwiimote reads are blocking.
+The Python packages `dbus`, `gi`/GLib, and `xwiimote` depend on Linux system packages and services; they are intentionally not PyPI dependencies, and development environments see them through system site packages. BlueZ access uses the system bus, and xwiimote reads are blocking.
 
 Do not require a physical board, a running BlueZ daemon, or a system D-Bus in unit tests. Mock those boundaries and use synthetic four-corner readings for calibration and aggregation tests. Mark genuine hardware integration tests explicitly and document their prerequisites.
 

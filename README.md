@@ -15,6 +15,7 @@
 - [Capture](#capture)
 - [MQTT Service](#mqtt-service)
 - [Raspberry Pi Deployment](#raspberry-pi-deployment)
+- [Development](#development)
 - [License](#license)
 
 ## Installation
@@ -256,6 +257,30 @@ sudo journalctl -u wiight.service -f
 The unit runs without privilege escalation, keeps `/etc/wiight` read-only, and
 permits writes only to `/var/lib/wiight`. Membership in the `input` group is
 included for systems where the xwiimote devices require it.
+
+## Development
+
+The development environment is managed with [uv](https://docs.astral.sh/uv/)
+from the committed `uv.lock`. Create the environment with access to system site
+packages, so the system-provided `dbus`, `gi`, and `xwiimote` bindings stay
+importable, then install the locked dependencies:
+
+```console
+uv venv --system-site-packages --python /usr/bin/python3
+uv sync
+```
+
+`uv sync` keeps the system site packages setting of an existing environment.
+Run the tests, type check, and package build:
+
+```console
+uv run pytest
+uv run mypy
+uv build
+```
+
+Unit tests mock the hardware boundaries and need neither the system bindings,
+BlueZ, nor a balance board.
 
 ## License
 
