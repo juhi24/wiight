@@ -20,3 +20,7 @@ jobs:
         run: uv run mypy
       - name: Build
         run: uv build
+      - name: Check deployment requirements match the lock
+        run: |
+          uv export --locked --no-dev --extra mqtt --no-emit-project --output-file deploy/requirements.txt
+          git diff --exit-code deploy/requirements.txt

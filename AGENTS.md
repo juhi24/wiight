@@ -17,6 +17,7 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 - Create the environment once with `uv venv --system-site-packages --python /usr/bin/python3` before `uv sync`; uv keeps that setting on later syncs. See the README's Development section.
 - Check changes with `uv run pytest` and `uv run mypy`; mypy's targets are configured in `pyproject.toml`. CI runs the same commands on Python 3.13 after `uv sync --locked`, then `uv build`.
 - After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock` in the same change.
+- The Raspberry Pi deployment uses only pip. [deploy/requirements.txt](deploy/requirements.txt) is a hash-locked `uv export` of the service's runtime dependencies. Regenerate it with the command in its header whenever `uv.lock` changes; CI fails if it is out of date.
 
 ## Docstrings
 

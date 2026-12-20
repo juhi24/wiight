@@ -217,11 +217,15 @@ xwiimote binding from system packages or their upstream sources before creating
 the application environment. The native binding is not installed from PyPI.
 
 From a source checkout, install the service into a system-site-packages-enabled
-virtual environment so it can see the native binding:
+virtual environment so it can see the native binding. The deployment only needs
+pip: `deploy/requirements.txt` pins the service's dependencies, including the
+MQTT transport, to the hash-checked versions in `uv.lock` that CI tests.
+Install those first, then wiight itself without resolving dependencies again:
 
 ```console
 sudo python3.13 -m venv --system-site-packages /opt/wiight/venv
-sudo /opt/wiight/venv/bin/pip install '.[mqtt]'
+sudo /opt/wiight/venv/bin/pip install --require-hashes -r deploy/requirements.txt
+sudo /opt/wiight/venv/bin/pip install --no-deps .
 ```
 
 Install the service account, state directory, configuration, credentials, and
@@ -281,6 +285,9 @@ uv build
 
 Unit tests mock the hardware boundaries and need neither the system bindings,
 BlueZ, nor a balance board.
+
+After changing dependencies, run `uv lock` and regenerate
+`deploy/requirements.txt` with the `uv export` command recorded in its header.
 
 ## License
 
