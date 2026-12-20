@@ -476,10 +476,12 @@ name = "wiight"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
-    { name = "numpy" },
 ]
 
 [package.optional-dependencies]
+legacy = [
+    { name = "numpy" },
+]
 mqtt = [
     { name = "paho-mqtt" },
 ]
@@ -489,21 +491,21 @@ dev = [
     { name = "coverage" },
     { name = "mypy" },
     { name = "pytest" },
-    { name = "wiight", extra = ["mqtt"] },
+    { name = "wiight", extra = ["legacy", "mqtt"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "click" },
-    { name = "numpy" },
+    { name = "numpy", marker = "extra == 'legacy'" },
     { name = "paho-mqtt", marker = "extra == 'mqtt'", specifier = ">=2,<3" },
 ]
-provides-extras = ["mqtt"]
+provides-extras = ["legacy", "mqtt"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "coverage", specifier = ">=7" },
     { name = "mypy", specifier = ">=1.0" },
     { name = "pytest", specifier = ">=8" },
-    { name = "wiight", extras = ["mqtt"] },
+    { name = "wiight", extras = ["legacy", "mqtt"] },
 ]

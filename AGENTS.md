@@ -39,7 +39,7 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 - [src/wiight/cli.py](src/wiight/cli.py) owns the `wiight` Click command group and presentation formats.
 - [src/wiight/config.py](src/wiight/config.py) owns strict TOML loading and service configuration validation.
 - [src/wiight/calibration.py](src/wiight/calibration.py) owns versioned, board-bound, atomic tare persistence.
-- [src/wiight/wiiweigh.py](src/wiight/wiiweigh.py) contains the legacy discovery and measurement flow while it is incrementally replaced by the new modules. This module may be removed when it's no longer needed.
+- [src/wiight/wiiweigh.py](src/wiight/wiiweigh.py) contains the legacy discovery and measurement flow while it is incrementally replaced by the new modules. Its numpy dependency is the optional `legacy` extra, which the `dev` group includes. This module may be removed when it's no longer needed.
 - [src/wiight/bluezutils.py](src/wiight/bluezutils.py) owns BlueZ object discovery and D-Bus adapter/device lookup.
 - MQTT-triggered pairing is restricted to the configured board and adapter. Do not register Agent1 for Nintendo pairing: BlueZ's Wii autopair plugin must supply the binary adapter-address PIN.
 - After publishing a stable daemon measurement, completing a tare, or seeing no sample reach the minimum weight for `measurement.idle_disconnect_seconds`, disconnect the board through BlueZ and keep the worker alive. While waiting, actively request the configured board's HID profile so its front button can trigger a reconnect.
