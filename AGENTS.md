@@ -19,7 +19,8 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 - Ruff runs with its default rules and line length. Indent with spaces, never tabs; [.editorconfig](.editorconfig) applies this to every file type. Prefer fixing a finding over suppressing it. Where a broad `except Exception` is deliberate, log the exception with its traceback rather than adding `noqa`.
 - Add commits that only reformat code across the codebase to [.git-blame-ignore-revs](.git-blame-ignore-revs).
 - After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock` in the same change.
-- `astral-sh/setup-uv` publishes no floating major tags after `v7`, so `@v10` does not resolve. Pin it to a release's full commit SHA with the version in a trailing comment.
+- Pin third-party actions to a release's full commit SHA with the version in a trailing comment. `astral-sh/setup-uv` (after `v7`) and `pypa/gh-action-pypi-publish` publish no floating major tags, so references like `@v10` do not resolve.
+- Publishing a GitHub release runs [.github/workflows/publish.yml](.github/workflows/publish.yml). It tests and builds the tagged commit, refuses to publish if the built version differs from the tag, and uploads to PyPI with Trusted Publishing from the `pypi` environment. Never add PyPI API tokens to the repository or its secrets. Running the workflow manually with a tag publishes a release that did not reach PyPI.
 - The Raspberry Pi deployment uses only pip. [deploy/requirements.txt](deploy/requirements.txt) is a hash-locked `uv export` of the service's runtime dependencies. Regenerate it with the command in its header whenever `uv.lock` changes; CI fails if it is out of date.
 
 ## Docstrings

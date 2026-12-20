@@ -3,12 +3,20 @@ name: Test
 on:
   push:
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test instead of the triggering commit
+        type: string
+        default: ""
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"

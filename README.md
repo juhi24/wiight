@@ -300,6 +300,12 @@ BlueZ, nor a balance board.
 After changing dependencies, run `uv lock` and regenerate
 `deploy/requirements.txt` with the `uv export` command recorded in its header.
 
+To release, push a `vX.Y.Z` tag and publish a GitHub release for it. The
+Publish workflow tests and builds the tagged commit, checks that the built
+version matches the tag, and uploads it to PyPI through Trusted Publishing, so no
+PyPI API token is needed. If a release did not reach PyPI, run the Publish
+workflow manually from the Actions tab with its tag.
+
 ## License
 
 `wiight` is distributed under the terms of the [MIT](https://spdx.org/licenses/MIT.html) license.
