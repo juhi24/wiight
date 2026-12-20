@@ -81,6 +81,12 @@ dependencies = [
 [tool.hatch.envs.types.scripts]
 check = "mypy --install-types --non-interactive {args:src/wiight tests}"
 
+# dbus-python comes from system packages, has no type information, and is
+# absent where tests and type checks run without BlueZ.
+[[tool.mypy.overrides]]
+module = ["dbus", "dbus.*"]
+ignore_missing_imports = true
+
 [tool.coverage.run]
 source_pkgs = ["wiight", "tests"]
 branch = true

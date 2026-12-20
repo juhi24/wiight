@@ -45,7 +45,7 @@ class BlueZConnectionError(BlueZLookupError):
 
 
 def _dbus_module():
-    import dbus  # type: ignore[import-untyped]
+    import dbus
 
     return dbus
 
