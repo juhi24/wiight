@@ -5,8 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import wiight.hardware as hardware
-from wiight import CornerReading
+from wiight import CornerReading, hardware
 
 
 class FakeEvent:
@@ -94,9 +93,11 @@ def test_open_balance_board_closes_interface_on_error(monkeypatch) -> None:
     )
     monkeypatch.setattr(hardware, "_xwiimote_module", lambda: xwiimote)
 
-    with pytest.raises(RuntimeError, match="stop"):
-        with hardware.open_balance_board("/device"):
-            raise RuntimeError("stop")
+    with (
+        pytest.raises(RuntimeError, match="stop"),
+        hardware.open_balance_board("/device"),
+    ):
+        raise RuntimeError("stop")
 
     assert interface.closed
 

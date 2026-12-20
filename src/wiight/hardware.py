@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from math import ceil
 from threading import Event
-from typing import Any
+from typing import Any, Self
 
 from wiight import bluezutils
 from wiight.measurement import CornerReading
@@ -197,7 +197,7 @@ class BalanceBoardReader:
             raise BalanceBoardError("balance board reader is not open")
         return self._interface
 
-    def __enter__(self) -> BalanceBoardReader:
+    def __enter__(self) -> Self:
         if self._interface is not None:
             raise BalanceBoardError("balance board reader is already open")
         xwiimote = _xwiimote_module()
@@ -224,7 +224,7 @@ class BalanceBoardReader:
         duration: float,
         idle_timeout: float,
         stop_event: Event | None = None,
-    ) -> Generator[CapturedEvent, None, None]:
+    ) -> Generator[CapturedEvent]:
         """Yield bounded events from the open interface.
 
         See :func:`capture_events` for timing and cancellation semantics.
@@ -261,7 +261,7 @@ def capture_events(
     duration: float,
     idle_timeout: float,
     stop_event: Event | None = None,
-) -> Generator[CapturedEvent, None, None]:
+) -> Generator[CapturedEvent]:
     """Capture xwiimote events until duration, cancellation, or idle timeout.
 
     Args:

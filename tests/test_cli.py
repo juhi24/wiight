@@ -8,8 +8,7 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-import wiight.hardware as hardware
-from wiight import CornerReading
+from wiight import CornerReading, hardware
 from wiight.calibration import load_calibration, store_calibration
 from wiight.measurement import TareCalibration
 

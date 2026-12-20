@@ -189,6 +189,24 @@ def test_worker_retries_transient_hardware_error_and_stops() -> None:
     assert isinstance(worker.events.get_nowait(), WorkerStopped)
 
 
+def test_worker_reports_unexpected_error_with_traceback_and_stops(caplog) -> None:
+    caplog.set_level(logging.ERROR, logger="wiight.worker")
+
+    def discover(address: str, adapter: str | None) -> str:
+        raise RuntimeError("bug")
+
+    worker = HardwareWorker(BoardConfig("00:22:4C:60:0C:DB"), discover=discover)
+
+    worker._run()
+
+    error = worker.events.get_nowait()
+    assert isinstance(error, WorkerError)
+    assert error.message == "fatal worker error: bug"
+    assert isinstance(worker.events.get_nowait(), WorkerStopped)
+    assert caplog.messages == ["Hardware worker stopped by an unexpected error"]
+    assert caplog.records[0].exc_info is not None
+
+
 def test_worker_quietly_retries_initially_disconnected_board(caplog) -> None:
     caplog.set_level(logging.INFO, logger="wiight.worker")
     stop_event = Event()

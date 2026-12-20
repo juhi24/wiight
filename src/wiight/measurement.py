@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from statistics import fmean, pstdev
-from typing import Iterable
 
 CENTIKILOGRAMS_PER_KILOGRAM = 100.0
 

@@ -5,10 +5,11 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from queue import Empty, Full, Queue
-from typing import Any, Callable
+from typing import Any
 
 from wiight.config import MqttConfig
 from wiight.measurement import StableMeasurement, centikilograms_to_kilograms
@@ -112,7 +113,10 @@ class MqttPublisher:
                 self._client.disconnect()
                 self._client.loop_stop()
             except Exception:
-                pass
+                logger.debug(
+                    "Ignoring MQTT client cleanup failure after connect error",
+                    exc_info=True,
+                )
             raise MqttError(f"could not connect to MQTT broker: {error}") from error
         self._started = True
 

@@ -185,9 +185,7 @@ def load_calibration(path: Path, board_address: str) -> StoredCalibration:
         offsets = data["offsets"]
         if not isinstance(offsets, list) or len(offsets) != 4:
             raise TypeError("offsets must contain four values")
-        created_at = datetime.fromisoformat(
-            str(data["created_at"]).replace("Z", "+00:00")
-        )
+        created_at = datetime.fromisoformat(str(data["created_at"]))
         if created_at.tzinfo is None:
             raise TypeError("created_at must include a timezone")
         calibration = TareCalibration(

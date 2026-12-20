@@ -276,6 +276,7 @@ class HardwareWorker:
                     if self.stop_event.wait(self.config.retry_delay):
                         break
                 except Exception as error:
+                    logger.exception("Hardware worker stopped by an unexpected error")
                     self._put_control(
                         WorkerError(time.monotonic(), f"fatal worker error: {error}")
                     )
