@@ -185,10 +185,11 @@ class HardwareWorker:
         self._waiting_for_reconnect = False
         self._unavailable_reported = False
         self._dropped_samples = 0
+        self._drop_reported = False
 
     @property
     def dropped_samples(self) -> int:
-        """Return the number of rejected or control-evicted samples."""
+        """Return the total number of rejected or control-evicted samples."""
 
         return self._dropped_samples
 
@@ -227,6 +228,10 @@ class HardwareWorker:
 
         An explicit disconnect request closes capture, disconnects through BlueZ,
         and emits :class:`WorkerDisconnected`. A global stop only closes capture.
+
+        Samples are dropped while the mailbox is full. The first drop in a session
+        logs a warning, and the session's drop count is logged when capture ends,
+        including when it fails.
         """
 
         self._disconnect_event.clear()
@@ -236,13 +241,24 @@ class HardwareWorker:
         self._waiting_for_reconnect = False
         self._unavailable_reported = False
         self._put_control(WorkerStarted(time.monotonic(), device_path))
-        with self._reader_factory(device_path) as reader:
-            for event in reader.capture_events(
-                duration=self.config.capture_duration,
-                idle_timeout=self.config.idle_timeout,
-                stop_event=self._disconnect_event,
-            ):
-                self._put_sample(event)
+        dropped_before = self._dropped_samples
+        self._drop_reported = False
+        try:
+            with self._reader_factory(device_path) as reader:
+                for event in reader.capture_events(
+                    duration=self.config.capture_duration,
+                    idle_timeout=self.config.idle_timeout,
+                    stop_event=self._disconnect_event,
+                ):
+                    self._put_sample(event)
+        finally:
+            dropped = self._dropped_samples - dropped_before
+            if dropped:
+                logger.warning(
+                    "Samples dropped during capture because the service fell "
+                    "behind: %d",
+                    dropped,
+                )
         if self._disconnect_event.is_set() and not self.stop_event.is_set():
             self._waiting_for_reconnect = True
             self._disconnect(self.board.address, self.board.adapter)
@@ -293,6 +309,12 @@ class HardwareWorker:
         )
         if not self.events.put_sample(message):
             self._dropped_samples += 1
+            if not self._drop_reported:
+                logger.warning(
+                    "Sample mailbox is full; dropping samples until the service "
+                    "catches up"
+                )
+                self._drop_reported = True
 
     def _put_control(
         self,

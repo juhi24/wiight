@@ -166,7 +166,10 @@ availability and status, and non-retained stable weight measurements at QoS 1.
 The MQTT client configures a retained offline last will and flushes a graceful
 offline update before disconnecting. Corner samples are not published. Hardware
 access runs in a dedicated worker with bounded sample buffering, while stable
-measurement detection and publishing remain in the service thread.
+measurement detection and publishing remain in the service thread. If the
+service thread falls behind and the buffer fills, the worker drops new samples
+and logs a warning. When that capture session ends, it logs how many samples
+were dropped.
 
 Daemon logs are written to standard error as `LEVEL logger: message`, which keeps
 foreground output readable and avoids duplicating timestamps already supplied by

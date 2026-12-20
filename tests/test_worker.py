@@ -4,6 +4,8 @@ import logging
 from contextlib import AbstractContextManager
 from threading import Event
 
+import pytest
+
 from wiight import CornerReading
 from wiight.config import BoardConfig
 from wiight.hardware import BalanceBoardError, BalanceBoardNotFoundError, CapturedEvent
@@ -44,7 +46,8 @@ def captured(timestamp: float) -> CapturedEvent:
     )
 
 
-def test_worker_run_once_emits_lifecycle_and_samples() -> None:
+def test_worker_run_once_emits_lifecycle_and_samples(caplog) -> None:
+    caplog.set_level(logging.WARNING, logger="wiight.worker")
     reader = FakeReader("/device", [captured(1), captured(2)])
     worker = HardwareWorker(
         BoardConfig("00:22:4C:60:0C:DB"),
@@ -60,6 +63,72 @@ def test_worker_run_once_emits_lifecycle_and_samples() -> None:
     assert isinstance(worker.events.get_nowait(), WorkerSample)
     assert isinstance(worker.events.get_nowait(), WorkerSample)
     assert reader.closed
+    assert worker.dropped_samples == 0
+    assert caplog.messages == []
+
+
+DROP_WARNING = "Sample mailbox is full; dropping samples until the service catches up"
+
+
+def drained(mailbox: WorkerMailbox) -> list[object]:
+    events: list[object] = []
+    while mailbox.qsize():
+        events.append(mailbox.get_nowait())
+    return events
+
+
+def test_worker_warns_once_per_session_and_logs_dropped_count(caplog) -> None:
+    caplog.set_level(logging.WARNING, logger="wiight.worker")
+    mailbox = WorkerMailbox(maxsize=2)
+    reader = FakeReader("/device", [captured(1), captured(2), captured(3)])
+    worker = HardwareWorker(
+        BoardConfig("00:22:4C:60:0C:DB"),
+        event_queue=mailbox,
+        discover=lambda address, adapter: "/device",
+        reader_factory=lambda path: reader,
+    )
+
+    worker.run_once()
+    first_session = drained(mailbox)
+    worker.run_once()
+
+    assert [type(event) for event in first_session] == [WorkerStarted, WorkerSample]
+    assert worker.dropped_samples == 4
+    assert (
+        caplog.messages
+        == [
+            DROP_WARNING,
+            "Samples dropped during capture because the service fell behind: 2",
+        ]
+        * 2
+    )
+
+
+def test_worker_logs_dropped_count_when_capture_fails(caplog) -> None:
+    caplog.set_level(logging.WARNING, logger="wiight.worker")
+    reader = FakeReader("/device", [])
+
+    def capture_events(**kwargs):
+        yield captured(1)
+        yield captured(2)
+        raise BalanceBoardError("no events")
+
+    reader.capture_events = capture_events
+    worker = HardwareWorker(
+        BoardConfig("00:22:4C:60:0C:DB"),
+        event_queue=WorkerMailbox(maxsize=2),
+        discover=lambda address, adapter: "/device",
+        reader_factory=lambda path: reader,
+    )
+
+    with pytest.raises(BalanceBoardError, match="no events"):
+        worker.run_once()
+
+    assert reader.closed
+    assert caplog.messages == [
+        DROP_WARNING,
+        "Samples dropped during capture because the service fell behind: 1",
+    ]
 
 
 def test_worker_disconnect_closes_reader_then_disconnects_bluez() -> None:
