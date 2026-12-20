@@ -14,6 +14,7 @@ def test_example_service_configuration_is_valid() -> None:
     assert config.board.address == "00:22:4C:60:0C:DB"
     assert config.calibration.path == Path("/var/lib/wiight/calibration.json")
     assert config.mqtt.base_topic == "wiight/scale"
+    assert config.measurement.idle_disconnect_seconds == 60
 
 
 def test_systemd_unit_has_service_lifecycle_and_hardening() -> None:

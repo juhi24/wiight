@@ -197,6 +197,16 @@ class StableWeightDetector:
             sample_count=len(totals),
         )
 
+    def is_loaded(self, sample: SensorSample) -> bool:
+        """Return whether a tared sample reaches the minimum measurement weight.
+
+        This uses the same threshold that admits samples to the stable window and
+        does not change detector state.
+        """
+
+        total = self._calibration.apply(sample.corners).total
+        return total >= self._config.minimum_weight_raw
+
     def reset(self) -> None:
         """Discard all samples and return to the initial unloaded state."""
 

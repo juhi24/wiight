@@ -142,3 +142,12 @@ def test_detector_rejects_non_increasing_timestamps() -> None:
 
     with pytest.raises(ValueError, match="strictly increasing"):
         weight_detector.add(sample(1, (35, 35, 35, 35)))
+
+def test_detector_reports_load_against_tared_minimum_weight() -> None:
+    weight_detector = detector()
+
+    # Tare subtracts 40 in total, so 140 raw is exactly the minimum of 100.
+    assert weight_detector.is_loaded(sample(1, (35, 35, 35, 35)))
+    assert not weight_detector.is_loaded(sample(2, (34, 35, 35, 35)))
+    # The check does not consume samples or affect stable detection.
+    assert weight_detector.add(sample(1, (35, 35, 35, 35))) is None

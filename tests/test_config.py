@@ -17,6 +17,7 @@ def test_parse_config_applies_defaults_and_normalizes_address() -> None:
 
     assert config.board.address == "00:22:4C:60:0C:DB"
     assert config.measurement.stable_duration_seconds == 2
+    assert config.measurement.idle_disconnect_seconds == 60
     assert config.calibration.path == Path("/var/lib/wiight/calibration.json")
     assert config.mqtt.port == 1883
     assert config.logging.level == "INFO"
@@ -33,6 +34,7 @@ adapter = "hci0"
 [measurement]
 minimum_weight_centikilograms = 2000
 unload_threshold_centikilograms = 300
+idle_disconnect_seconds = 90
 
 [calibration]
 path = "/tmp/calibration.json"
@@ -51,6 +53,7 @@ level = "debug"
 
     assert config.board.adapter == "hci0"
     assert config.measurement.minimum_weight_centikilograms == 2000
+    assert config.measurement.idle_disconnect_seconds == 90
     assert config.calibration.path == Path("/tmp/calibration.json")
     assert config.mqtt.tls is True
     assert config.logging.level == "DEBUG"
@@ -88,6 +91,12 @@ def test_parse_config_rejects_invalid_cross_field_thresholds() -> None:
             True,
             "stable_duration_seconds must be a number",
         ),
+        (
+            "measurement",
+            "idle_disconnect_seconds",
+            "60",
+            "idle_disconnect_seconds must be a number",
+        ),
     ],
 )
 def test_parse_config_rejects_wrong_value_types(
@@ -97,6 +106,15 @@ def test_parse_config_rejects_wrong_value_types(
     data.setdefault(section, {})[key] = value
 
     with pytest.raises(ConfigError, match=message):
+        parse_config(data)
+
+
+@pytest.mark.parametrize("value", [0, -1, float("nan")])
+def test_parse_config_rejects_non_positive_idle_disconnect(value: float) -> None:
+    data = valid_config()
+    data["measurement"] = {"idle_disconnect_seconds": value}
+
+    with pytest.raises(ConfigError, match="idle_disconnect_seconds must be positive"):
         parse_config(data)
 
 

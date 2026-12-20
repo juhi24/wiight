@@ -7,6 +7,7 @@ minimum_weight_centikilograms = 1000
 stable_duration_seconds = 2.0
 maximum_stddev_centikilograms = 50
 unload_threshold_centikilograms = 500
+idle_disconnect_seconds = 60
 
 [calibration]
 path = "/var/lib/wiight/calibration.json"

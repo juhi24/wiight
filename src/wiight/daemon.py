@@ -87,7 +87,7 @@ class Worker(Protocol):
         ...
 
     def disconnect(self) -> None:
-        """Request board disconnection after a measurement."""
+        """Request board disconnection after a measurement, tare, or idle timeout."""
         ...
 
     def stop(self, timeout: float = 5.0) -> None:
@@ -135,11 +135,13 @@ class DaemonEngine:
     state: DaemonState = field(init=False)
     detector: StableWeightDetector = field(init=False)
     calibrated: bool = field(init=False)
+    _idle_since: float | None = field(init=False)
 
     def __post_init__(self) -> None:
         self.state = DaemonState.WAITING_FOR_BOARD
         self.calibrated = self.calibration is not None
         self.detector = self._create_detector(self.calibration or zero_calibration())
+        self._idle_since = None
 
     def _create_detector(
         self, calibration: TareCalibration
@@ -173,12 +175,16 @@ class DaemonEngine:
         """Process one worker event and publish resulting state.
 
         Returns:
-            ``True`` only when a stable weight was published and the caller should
-            request board disconnection.
+            ``True`` when the caller should request board disconnection: after a
+            stable weight was published, or once no sample has reached the minimum
+            weight for ``measurement.idle_disconnect_seconds`` since the board
+            connected or was last loaded. The idle timeout fires at most once per
+            capture session and not after a published weight.
         """
 
         if isinstance(event, WorkerStarted):
             self.state = DaemonState.MEASURING
+            self._idle_since = event.monotonic_time
             logger.info("Balance board connected at %s", event.device_path)
             self._publish_status(board_connected=True)
         elif isinstance(event, WorkerSample):
@@ -195,21 +201,59 @@ class DaemonEngine:
                     "Published stable measurement from %d samples",
                     measurement.sample_count,
                 )
+                self._idle_since = None
                 return True
+            return self._idle_expired(event.sample)
         elif isinstance(event, WorkerDisconnected):
+            self._idle_since = None
             self.detector.reset()
             self.state = DaemonState.WAITING_FOR_BOARD
             logger.info("Balance board disconnected; waiting for reconnection")
             self._publish_status(board_connected=False)
         elif isinstance(event, WorkerError):
+            self._idle_since = None
             self.state = DaemonState.DEGRADED
             logger.warning("Hardware worker error: %s", event.message)
             self._publish_status(board_connected=False, error=event.message)
         elif isinstance(event, WorkerStopped):
+            self._idle_since = None
             self.state = DaemonState.STOPPED
             logger.info("Hardware worker stopped")
             self._publish_status(board_connected=False)
         return False
+
+    def mark_active(self, monotonic_time: float) -> None:
+        """Restart the idle-disconnect timer for deliberate use of an unloaded board.
+
+        Args:
+            monotonic_time: Monotonic seconds of the sample that showed activity.
+                Ignored while no capture session is armed for idle disconnect.
+        """
+
+        if self._idle_since is not None:
+            self._idle_since = monotonic_time
+
+    def _idle_expired(self, sample: SensorSample) -> bool:
+        """Return whether an unloaded sample ends the idle-disconnect period.
+
+        Timing uses sample monotonic timestamps rather than the service clock. A
+        connected board streams samples continuously, and the worker ends capture
+        with an error if events stop, so samples keep the timer advancing.
+        """
+
+        if self._idle_since is None:
+            return False
+        if self.detector.is_loaded(sample):
+            self._idle_since = sample.monotonic_time
+            return False
+        idle_seconds = sample.monotonic_time - self._idle_since
+        if idle_seconds < self.config.measurement.idle_disconnect_seconds:
+            return False
+        self._idle_since = None
+        logger.info(
+            "Balance board unloaded for %.0f seconds; disconnecting", idle_seconds
+        )
+        return True
 
     def _publish_status(
         self, *, board_connected: bool, error: str | None = None
@@ -262,8 +306,8 @@ class DaemonService:
 
         Startup publishes discovery, availability, status, pairing state, and tare
         state before hardware capture begins. Pair and tare commands are handled in
-        the service thread. Each stable measurement or successful tare triggers a
-        board disconnect.
+        the service thread. Each stable measurement, successful tare, or idle
+        timeout on an unloaded board triggers a board disconnect.
         Shutdown stops the worker, drains lifecycle events, publishes retained offline
         availability, flushes it, and then stops the publisher.
         """
@@ -353,13 +397,16 @@ class DaemonService:
     def _handle_event(self, event: WorkerEvent) -> bool:
         """Route an event through tare collection or normal measurement.
 
-        Samples collected during tare are not passed to stable-weight detection.
-        A worker disconnect, error, or stop aborts the active tare and reports it as
-        failed before normal lifecycle handling continues.
+        Samples collected during tare are not passed to stable-weight detection;
+        they restart the idle-disconnect timer instead, so a failed tare leaves a
+        full idle period for a retry. A worker disconnect, error, or stop aborts
+        the active tare and reports it as failed before normal lifecycle handling
+        continues.
         """
 
         if self.tare_samples is not None:
             if isinstance(event, WorkerSample):
+                self.engine.mark_active(event.sample.monotonic_time)
                 self.tare_samples.append(event.sample)
                 if len(self.tare_samples) >= self.config.calibration.minimum_samples:
                     return self._finish_tare()

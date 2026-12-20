@@ -42,12 +42,18 @@ class BoardConfig:
 
 @dataclass(frozen=True, slots=True)
 class MeasurementSettings:
-    """Configure stable-weight detection in centikilograms and seconds."""
+    """Configure stable-weight detection and idle disconnect.
+
+    Weights are in centikilograms and durations in seconds.
+    ``idle_disconnect_seconds`` bounds how long the daemon keeps a connected board
+    whose samples all stay below ``minimum_weight_centikilograms``.
+    """
 
     minimum_weight_centikilograms: float = 1000.0
     stable_duration_seconds: float = 2.0
     maximum_stddev_centikilograms: float = 50.0
     unload_threshold_centikilograms: float = 500.0
+    idle_disconnect_seconds: float = 60.0
 
     def __post_init__(self) -> None:
         minimum_weight = _number(
@@ -65,6 +71,9 @@ class MeasurementSettings:
             self.unload_threshold_centikilograms,
             "measurement.unload_threshold_centikilograms",
         )
+        idle_disconnect = _number(
+            self.idle_disconnect_seconds, "measurement.idle_disconnect_seconds"
+        )
         if minimum_weight <= 0:
             raise ConfigError("measurement.minimum_weight_centikilograms must be positive")
         if stable_duration <= 0:
@@ -76,6 +85,8 @@ class MeasurementSettings:
                 "measurement.unload_threshold_centikilograms must be non-negative "
                 "and less than minimum_weight_centikilograms"
             )
+        if not idle_disconnect > 0:  # Also rejects NaN.
+            raise ConfigError("measurement.idle_disconnect_seconds must be positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +208,7 @@ def parse_config(data: dict[str, Any]) -> ServiceConfig:
             "stable_duration_seconds",
             "maximum_stddev_centikilograms",
             "unload_threshold_centikilograms",
+            "idle_disconnect_seconds",
         },
     )
     calibration = _table(

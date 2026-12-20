@@ -46,6 +46,7 @@ minimum_weight_centikilograms = 1000
 stable_duration_seconds = 2.0
 maximum_stddev_centikilograms = 50
 unload_threshold_centikilograms = 500
+idle_disconnect_seconds = 60
 
 [calibration]
 path = "/var/lib/wiight/calibration.json"
@@ -177,6 +178,14 @@ After publishing a stable weight, the service closes the xwiimote interface and
 asks BlueZ to disconnect the board to conserve its batteries. The service stays
 online and periodically asks BlueZ to restore the paired board's HID profile.
 Pressing the board's front button makes it available for that reconnect.
+
+The board is disconnected the same way when no sample reaches
+`measurement.minimum_weight_centikilograms` for
+`measurement.idle_disconnect_seconds` (default 60), for example when it was
+switched on but nobody stepped on it. The period starts when the board connects
+and restarts with every loaded sample and every tare sample, so leave enough
+time to step on after pressing the front button. A board that stays loaded
+without settling, such as an object left on it, keeps it connected.
 
 Home Assistant discovery includes a Pair button. Press the balance board's red
 sync button, then press Pair within 30 seconds. The same operation can be
