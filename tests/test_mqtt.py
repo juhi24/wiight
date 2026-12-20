@@ -178,9 +178,7 @@ def test_mqtt_publisher_configures_lwt_credentials_tls_and_lifecycle() -> None:
 
 def test_mqtt_publisher_buffers_only_valid_non_retained_commands() -> None:
     client = FakeClient()
-    publisher = MqttPublisher(
-        mqtt_config(), client_factory=lambda client_id: client
-    )
+    publisher = MqttPublisher(mqtt_config(), client_factory=lambda client_id: client)
     client.on_connect(client, None, None, 0, None)
 
     class Message:
@@ -225,9 +223,7 @@ def test_mqtt_publisher_cleans_up_failed_start() -> None:
             raise OSError("loop failed")
 
     client = BrokenClient()
-    publisher = MqttPublisher(
-        mqtt_config(), client_factory=lambda client_id: client
-    )
+    publisher = MqttPublisher(mqtt_config(), client_factory=lambda client_id: client)
 
     try:
         publisher.start()

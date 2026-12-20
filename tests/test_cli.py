@@ -130,9 +130,7 @@ def test_pair_uses_configured_board_and_timeout(tmp_path: Path, monkeypatch) -> 
     calls = []
     monkeypatch.setattr(
         "wiight.bluezutils.pair_balance_board",
-        lambda address, adapter, *, timeout: calls.append(
-            (address, adapter, timeout)
-        ),
+        lambda address, adapter, *, timeout: calls.append((address, adapter, timeout)),
     )
 
     result = CliRunner().invoke(
@@ -180,6 +178,7 @@ def patch_hardware(monkeypatch, events) -> None:
         yield object()
 
     monkeypatch.setattr(hardware, "open_balance_board", fake_open)
+
     def find_configured(address, adapter):
         assert address == "00:22:4C:60:0C:DB"
         assert adapter is None
@@ -393,9 +392,7 @@ def test_daemon_loads_config_calibration_and_environment_credentials(
     assert logging_levels == ["INFO"]
 
 
-def test_daemon_starts_without_initial_calibration(
-    tmp_path: Path, monkeypatch
-) -> None:
+def test_daemon_starts_without_initial_calibration(tmp_path: Path, monkeypatch) -> None:
     config_path = tmp_path / "wiight.toml"
     write_config(config_path, tmp_path / "missing-calibration.json")
     calibrations = []

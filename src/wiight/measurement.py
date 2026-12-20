@@ -134,9 +134,7 @@ class UnstableCalibrationError(CalibrationError):
 class StableWeightDetector:
     """Detect stable weight windows and require unloading between results."""
 
-    def __init__(
-        self, config: MeasurementConfig, calibration: TareCalibration
-    ) -> None:
+    def __init__(self, config: MeasurementConfig, calibration: TareCalibration) -> None:
         self._config = config
         self._calibration = calibration
         self._window: deque[tuple[float, float]] = deque()

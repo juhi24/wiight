@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
 from threading import Event
+from types import SimpleNamespace
 
 import pytest
 
@@ -127,9 +127,7 @@ def test_balance_board_reader_opens_and_closes_interface(monkeypatch) -> None:
 def test_configured_discovery_requires_bluez_connection(monkeypatch) -> None:
     objects = {
         "/org/bluez/hci0": {
-            hardware.bluezutils.ADAPTER_INTERFACE: {
-                "Address": "AA:AA:AA:AA:AA:AA"
-            }
+            hardware.bluezutils.ADAPTER_INTERFACE: {"Address": "AA:AA:AA:AA:AA:AA"}
         },
         "/org/bluez/hci0/dev_00_22_4C_60_0C_DB": {
             hardware.bluezutils.DEVICE_INTERFACE: {
@@ -144,9 +142,7 @@ def test_configured_discovery_requires_bluez_connection(monkeypatch) -> None:
     monkeypatch.setattr(hardware, "_find_balance_board_paths", lambda: ["/device"])
 
     assert (
-        hardware.find_configured_balance_board_path(
-            "00:22:4c:60:0c:db", "hci0"
-        )
+        hardware.find_configured_balance_board_path("00:22:4c:60:0c:db", "hci0")
         == "/device"
     )
 
@@ -275,14 +271,17 @@ def test_capture_events_stops_cooperatively(monkeypatch) -> None:
     monkeypatch.setattr(hardware.select, "poll", lambda: poller)
     monkeypatch.setattr(hardware.time, "monotonic", lambda: 0.0)
 
-    assert list(
-        hardware.capture_events(
-            interface,
-            duration=10,
-            idle_timeout=1,
-            stop_event=stop_event,
+    assert (
+        list(
+            hardware.capture_events(
+                interface,
+                duration=10,
+                idle_timeout=1,
+                stop_event=stop_event,
+            )
         )
-    ) == []
+        == []
+    )
     assert poller.unregistered
 
 
@@ -302,12 +301,15 @@ def test_capture_events_can_cancel_after_empty_poll_slice(monkeypatch) -> None:
     monkeypatch.setattr(hardware.select, "poll", lambda: poller)
     monkeypatch.setattr(hardware.time, "monotonic", lambda: next(monotonic_values))
 
-    assert list(
-        hardware.capture_events(
-            interface,
-            duration=10,
-            idle_timeout=2,
-            stop_event=stop_event,
+    assert (
+        list(
+            hardware.capture_events(
+                interface,
+                duration=10,
+                idle_timeout=2,
+                stop_event=stop_event,
+            )
         )
-    ) == []
+        == []
+    )
     assert poller.unregistered

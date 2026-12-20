@@ -11,7 +11,6 @@ from threading import Event
 
 import click
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -23,7 +22,10 @@ def _configure_logging(level: str) -> None:
     )
 
 
-@click.group(context_settings={"help_option_names": ["-h", "--help"]}, invoke_without_command=True)
+@click.group(
+    context_settings={"help_option_names": ["-h", "--help"]},
+    invoke_without_command=True,
+)
 @click.version_option(package_name="wiight", prog_name="wiight")
 @click.pass_context
 def main(context: click.Context) -> None:
@@ -196,7 +198,12 @@ def tare(
             config.board.address,
             calibration,
         )
-    except (ConfigError, BalanceBoardError, CalibrationError, CalibrationStoreError) as error:
+    except (
+        ConfigError,
+        BalanceBoardError,
+        CalibrationError,
+        CalibrationStoreError,
+    ) as error:
         raise click.ClickException(str(error)) from error
 
     click.echo(
@@ -252,7 +259,11 @@ def measure(
         open_balance_board,
     )
     from wiight.measurement import centikilograms_to_kilograms
-    from wiight.session import MeasurementTimeoutError, measure_once, stable_measurements
+    from wiight.session import (
+        MeasurementTimeoutError,
+        measure_once,
+        stable_measurements,
+    )
 
     def emit(measurement) -> None:
         weight_kg = centikilograms_to_kilograms(measurement.raw_total)
@@ -309,7 +320,12 @@ def measure(
                     )
             finally:
                 events.close()
-    except (ConfigError, CalibrationStoreError, BalanceBoardError, MeasurementTimeoutError) as error:
+    except (
+        ConfigError,
+        CalibrationStoreError,
+        BalanceBoardError,
+        MeasurementTimeoutError,
+    ) as error:
         raise click.ClickException(str(error)) from error
 
 

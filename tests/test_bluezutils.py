@@ -1,13 +1,8 @@
 from wiight import bluezutils
 
-
 OBJECTS: bluezutils.ManagedObjects = {
-    "/org/bluez/hci0": {
-        bluezutils.ADAPTER_INTERFACE: {"Address": "AA:AA:AA:AA:AA:AA"}
-    },
-    "/org/bluez/hci1": {
-        bluezutils.ADAPTER_INTERFACE: {"Address": "BB:BB:BB:BB:BB:BB"}
-    },
+    "/org/bluez/hci0": {bluezutils.ADAPTER_INTERFACE: {"Address": "AA:AA:AA:AA:AA:AA"}},
+    "/org/bluez/hci1": {bluezutils.ADAPTER_INTERFACE: {"Address": "BB:BB:BB:BB:BB:BB"}},
     "/org/bluez/hci0/dev_11_22_33_44_55_66": {
         bluezutils.DEVICE_INTERFACE: {
             "Address": "11:22:33:44:55:66",
@@ -77,8 +72,7 @@ class FakeBus:
 
 def test_find_adapter_path_matches_address_or_path_suffix() -> None:
     assert (
-        bluezutils.find_adapter_path(OBJECTS, "bb:bb:bb:bb:bb:bb")
-        == "/org/bluez/hci1"
+        bluezutils.find_adapter_path(OBJECTS, "bb:bb:bb:bb:bb:bb") == "/org/bluez/hci1"
     )
     assert bluezutils.find_adapter_path(OBJECTS, "hci0") == "/org/bluez/hci0"
 
@@ -92,16 +86,12 @@ def test_find_device_path_can_be_scoped_to_adapter() -> None:
 
 def test_find_connected_device_path_requires_connected_configured_device() -> None:
     assert (
-        bluezutils.find_connected_device_path(
-            OBJECTS, "11:22:33:44:55:66", "hci1"
-        )
+        bluezutils.find_connected_device_path(OBJECTS, "11:22:33:44:55:66", "hci1")
         == "/org/bluez/hci1/dev_11_22_33_44_55_66"
     )
 
     try:
-        bluezutils.find_connected_device_path(
-            OBJECTS, "11:22:33:44:55:66", "hci0"
-        )
+        bluezutils.find_connected_device_path(OBJECTS, "11:22:33:44:55:66", "hci0")
     except bluezutils.DeviceNotConnectedError as error:
         assert "not connected" in str(error)
     else:
@@ -149,9 +139,7 @@ def test_connect_device_profile_calls_configured_bluez_device(monkeypatch) -> No
         bus=bus,
     )
 
-    assert device.calls == [
-        ("ConnectProfile", bluezutils.HID_SERVICE_UUID, 4.0)
-    ]
+    assert device.calls == [("ConnectProfile", bluezutils.HID_SERVICE_UUID, 4.0)]
 
 
 def test_get_managed_objects_wraps_bluez_failure(monkeypatch) -> None:
@@ -261,9 +249,7 @@ def test_newly_paired_device_connects_hid_even_while_acl_is_connected(
     monkeypatch.setattr(bluezutils.time, "monotonic", lambda: 10.0)
     monkeypatch.setattr(bluezutils, "_dbus_module", lambda: FakeDbusModule)
 
-    bluezutils._pair_device(
-        bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 40.0
-    )
+    bluezutils._pair_device(bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 40.0)
 
     assert ("Pair", 30.0) in device.calls
     assert (
@@ -279,9 +265,7 @@ def test_paired_disconnected_device_connects_hid_profile(monkeypatch) -> None:
     monkeypatch.setattr(bluezutils.time, "monotonic", lambda: 10.0)
     monkeypatch.setattr(bluezutils, "_dbus_module", lambda: FakeDbusModule)
 
-    bluezutils._pair_device(
-        bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 40.0
-    )
+    bluezutils._pair_device(bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 40.0)
 
     assert ("Pair", 30.0) not in device.calls
     assert device.calls[-1] == (
@@ -296,9 +280,7 @@ def test_pair_device_skips_pair_and_connect_when_already_active(monkeypatch) -> 
     bus = FakeBus(device)
     monkeypatch.setattr(bluezutils, "_dbus_module", lambda: FakeDbusModule)
 
-    bluezutils._pair_device(
-        bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 30.0
-    )
+    bluezutils._pair_device(bus, "/org/bluez/hci0/dev_11_22_33_44_55_66", 30.0)
 
     assert device.calls == [
         ("Get", bluezutils.DEVICE_INTERFACE, "Paired"),
@@ -315,9 +297,7 @@ def test_pair_balance_board_wraps_bluez_failure(monkeypatch) -> None:
     )
 
     try:
-        bluezutils.pair_balance_board(
-            "11:22:33:44:55:66", timeout=30, bus=object()
-        )
+        bluezutils.pair_balance_board("11:22:33:44:55:66", timeout=30, bus=object())
     except bluezutils.BlueZPairingError as error:
         assert "bluetoothd unavailable" in str(error)
     else:

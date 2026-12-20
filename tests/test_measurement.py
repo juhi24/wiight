@@ -15,7 +15,9 @@ from wiight.measurement import (
 )
 
 
-def sample(timestamp: float, corners: tuple[float, float, float, float]) -> SensorSample:
+def sample(
+    timestamp: float, corners: tuple[float, float, float, float]
+) -> SensorSample:
     return SensorSample(timestamp, CornerReading(*corners))
 
 
@@ -47,9 +49,7 @@ def test_compute_tare_averages_each_corner_and_applies_offsets() -> None:
 
     assert calibration.offsets == CornerReading(11, 21, 31, 41)
     assert calibration.sample_count == 3
-    assert calibration.apply(CornerReading(16, 27, 38, 49)) == CornerReading(
-        5, 6, 7, 8
-    )
+    assert calibration.apply(CornerReading(16, 27, 38, 49)) == CornerReading(5, 6, 7, 8)
 
 
 def test_compute_tare_rejects_too_few_samples() -> None:
@@ -142,6 +142,7 @@ def test_detector_rejects_non_increasing_timestamps() -> None:
 
     with pytest.raises(ValueError, match="strictly increasing"):
         weight_detector.add(sample(1, (35, 35, 35, 35)))
+
 
 def test_detector_reports_load_against_tared_minimum_weight() -> None:
     weight_detector = detector()

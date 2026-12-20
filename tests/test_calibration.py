@@ -13,7 +13,6 @@ from wiight.calibration import (
     zero_calibration,
 )
 
-
 BOARD_ADDRESS = "00:22:4C:60:0C:DB"
 
 

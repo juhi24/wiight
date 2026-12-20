@@ -22,7 +22,6 @@ from wiight.hardware import (
 )
 from wiight.measurement import SensorSample
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -167,9 +166,7 @@ class HardwareWorker:
         event_queue: WorkerMailbox | None = None,
         stop_event: Event | None = None,
         discover: Callable[[str, str | None], str] = find_configured_balance_board_path,
-        connect: Callable[
-            [str, str | None], None
-        ] = connect_configured_balance_board,
+        connect: Callable[[str, str | None], None] = connect_configured_balance_board,
         disconnect: Callable[
             [str, str | None], None
         ] = disconnect_configured_balance_board,

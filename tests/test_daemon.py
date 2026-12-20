@@ -4,8 +4,7 @@ from pathlib import Path
 from queue import Empty
 from threading import Event
 
-from wiight import CornerReading, SensorSample, TareCalibration
-from wiight import bluezutils
+from wiight import CornerReading, SensorSample, TareCalibration, bluezutils
 from wiight.config import (
     BoardConfig,
     CalibrationSettings,
@@ -289,9 +288,7 @@ class FakePairer:
         self.error = error
         self.calls: list[tuple[str, str | None, float]] = []
 
-    def pair(
-        self, address: str, adapter: str | None, *, timeout: float
-    ) -> str:
+    def pair(self, address: str, adapter: str | None, *, timeout: float) -> str:
         self.calls.append((address, adapter, timeout))
         self.stop_event.set()
         if self.error is not None:

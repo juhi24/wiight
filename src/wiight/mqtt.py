@@ -13,7 +13,6 @@ from typing import Any, Callable
 from wiight.config import MqttConfig
 from wiight.measurement import StableMeasurement, centikilograms_to_kilograms
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -242,9 +241,7 @@ def pairing_status_message(
 
     return PublishMessage(
         topic=f"{config.base_topic}/pair/status",
-        payload=json.dumps(
-            {"state": state, "error": error}, separators=(",", ":")
-        ),
+        payload=json.dumps({"state": state, "error": error}, separators=(",", ":")),
         retain=True,
     )
 
@@ -256,9 +253,7 @@ def tare_status_message(
 
     return PublishMessage(
         topic=f"{config.base_topic}/tare/status",
-        payload=json.dumps(
-            {"state": state, "error": error}, separators=(",", ":")
-        ),
+        payload=json.dumps({"state": state, "error": error}, separators=(",", ":")),
         retain=True,
     )
 

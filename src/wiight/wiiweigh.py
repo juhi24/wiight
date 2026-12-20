@@ -45,7 +45,7 @@ class RingBuffer:
         x_index = (self.index + np.arange(x.size)) % self.data.size
         self.data[x_index] = x
         self.index = x_index[-1] + 1
-        if self.filled == False and self.index == (self.length-1):
+        if self.filled == False and self.index == (self.length - 1):
             self.filled = True
 
     def append(self, x):
@@ -54,13 +54,13 @@ class RingBuffer:
         x_index = (self.index + 1) % self.data.size
         self.data[x_index] = x
         self.index = x_index
-        if self.filled == False and self.index == (self.length-1):
+        if self.filled == False and self.index == (self.length - 1):
             self.filled = True
 
     def get(self):
         """Return buffered values in rolling order."""
 
-        idx = (self.index + np.arange(self.data.size)) %self.data.size
+        idx = (self.index + np.arange(self.data.size)) % self.data.size
         return self.data[idx]
 
     def reset(self):
@@ -73,10 +73,10 @@ class RingBuffer:
 def dev_is_balanceboard(dev):
     """Return whether a newly connected xwiimote device is a balance board."""
 
-    time.sleep(2) # if we check the devtype to early it is reported as 'unknown' :(
+    time.sleep(2)  # if we check the devtype to early it is reported as 'unknown' :(
     xwiimote = _xwiimote_module()
     iface = xwiimote.iface(dev)
-    return iface.get_devtype() == 'balanceboard'
+    return iface.get_devtype() == "balanceboard"
 
 
 def wait_for_balanceboard():
@@ -87,7 +87,7 @@ def wait_for_balanceboard():
     mon = xwiimote.monitor(True, False)
     dev = None
     while True:
-        mon.get_fd(True) # blocks
+        mon.get_fd(True)  # blocks
         connected = mon.poll()
         if connected == None:
             continue
@@ -112,7 +112,7 @@ def corner_reading_from_event(event) -> CornerReading:
     )
 
 
-def measurements(iface, calibration=(0,0,0,0)):
+def measurements(iface, calibration=(0, 0, 0, 0)):
     """Yield calibrated corner tuples from balance-board events indefinitely."""
 
     xwiimote = _xwiimote_module()
@@ -120,7 +120,7 @@ def measurements(iface, calibration=(0,0,0,0)):
     poller = select.poll()
     poller.register(iface.get_fd(), select.POLLIN)
     while True:
-        poller.poll() # blocks
+        poller.poll()  # blocks
         event = xwiimote.event()
         iface.dispatch(event)
         if event.type != xwiimote.EVENT_BALANCE_BOARD:
@@ -128,7 +128,7 @@ def measurements(iface, calibration=(0,0,0,0)):
         reading = corner_reading_from_event(event).subtract(offsets)
         logger.debug(reading.total)
         yield tuple(reading)
-            
+
 
 def calibrate(iface):
     """Calculate tare offsets from ten unloaded-board readings."""
@@ -144,8 +144,9 @@ def calibrate(iface):
     return tuple(calibration.offsets)
 
 
-def average_measurements(ms, window_size=800, max_stddev=10, min_weight=10, 
-                        max_measurements=5000):
+def average_measurements(
+    ms, window_size=800, max_stddev=10, min_weight=10, max_measurements=5000
+):
     """Return median weight and dispersion once a legacy window is stable.
 
     Returns zero values when stability is not reached within ``max_measurements``.
@@ -164,7 +165,7 @@ def average_measurements(ms, window_size=800, max_stddev=10, min_weight=10,
             return np.array((0, 0))
         counter = counter + 1
 
-    
+
 def find_device_address(bus):
     """Return the first registered Nintendo balance-board address, if any."""
 
@@ -172,7 +173,9 @@ def find_device_address(bus):
 
     adapter = find_adapter(bus=bus)
     adapter_path = adapter.object_path
-    om = dbus.Interface(bus.get_object("org.bluez", "/"), "org.freedesktop.DBus.ObjectManager")
+    om = dbus.Interface(
+        bus.get_object("org.bluez", "/"), "org.freedesktop.DBus.ObjectManager"
+    )
     objects = om.GetManagedObjects()
     # find FIRST registered or connected Wii Balance Board ("RVL-WBC-01") and return address
     for interfaces in objects.values():
@@ -192,7 +195,7 @@ def connect_balanceboard(bus):
 
     global bbaddress
     xwiimote = _xwiimote_module()
-    #device is something like "/sys/devices/platform/soc/3f201000.uart/tty/ttyAMA0/hci0/hci0:11/0005:057E:0306.000C"
+    # device is something like "/sys/devices/platform/soc/3f201000.uart/tty/ttyAMA0/hci0/hci0:11/0005:057E:0306.000C"
     device = wait_for_balanceboard()
     iface = xwiimote.iface(device)
     iface.open(xwiimote.IFACE_BALANCE_BOARD)
@@ -215,7 +218,7 @@ def connect_balanceboard(bus):
 def property_changed(interface, changed, invalidated, path, bus=None):
     """Handle legacy BlueZ property changes and measure new connections."""
 
-    iface = interface[interface.rfind(".") + 1:]
+    iface = interface[interface.rfind(".") + 1 :]
     for name, value in changed.items():
         val = str(value)
         logger.info("{%s.PropertyChanged} [%s] %s = %s", iface, path, name, val)
@@ -245,10 +248,13 @@ def main():
     bus = dbus.SystemBus()
     # bluetooth (dis)connection triggers PropertiesChanged signal
     logger.debug("Adding signal receiver")
-    bus.add_signal_receiver(partial(property_changed, bus=bus), bus_name="org.bluez",
-            dbus_interface="org.freedesktop.DBus.Properties",
-            signal_name="PropertiesChanged",
-            path_keyword="path")
+    bus.add_signal_receiver(
+        partial(property_changed, bus=bus),
+        bus_name="org.bluez",
+        dbus_interface="org.freedesktop.DBus.Properties",
+        signal_name="PropertiesChanged",
+        path_keyword="path",
+    )
     try:
         logger.debug("Running mainloop")
         mainloop = GObject.MainLoop()
@@ -258,5 +264,5 @@ def main():
         print("Bye!")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,8 +1,7 @@
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 from wiight.config import load_config
-
 
 ROOT = Path(__file__).parent.parent
 DEPLOY = ROOT / "deploy"

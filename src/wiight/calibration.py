@@ -36,9 +36,9 @@ class StoredCalibration:
         return {
             "schema_version": SCHEMA_VERSION,
             "board_address": self.board_address.upper(),
-            "created_at": self.created_at.astimezone(UTC).isoformat().replace(
-                "+00:00", "Z"
-            ),
+            "created_at": self.created_at.astimezone(UTC)
+            .isoformat()
+            .replace("+00:00", "Z"),
             "unit": UNIT,
             "corner_order": list(CORNER_ORDER),
             "offsets": list(self.calibration.offsets),
@@ -101,9 +101,7 @@ def store_calibration(
     """
 
     timestamp = created_at or datetime.now(UTC)
-    normalized_address = _validate_for_storage(
-        board_address, calibration, timestamp
-    )
+    normalized_address = _validate_for_storage(board_address, calibration, timestamp)
     stored = StoredCalibration(
         board_address=normalized_address,
         created_at=timestamp,
@@ -133,7 +131,9 @@ def store_calibration(
         finally:
             os.close(directory_descriptor)
     except OSError as error:
-        raise CalibrationStoreError(f"could not write calibration file {path}: {error}") from error
+        raise CalibrationStoreError(
+            f"could not write calibration file {path}: {error}"
+        ) from error
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
@@ -160,7 +160,9 @@ def load_calibration(path: Path, board_address: str) -> StoredCalibration:
     except FileNotFoundError as error:
         raise CalibrationStoreError(f"calibration file not found: {path}") from error
     except (OSError, json.JSONDecodeError) as error:
-        raise CalibrationStoreError(f"invalid calibration file {path}: {error}") from error
+        raise CalibrationStoreError(
+            f"invalid calibration file {path}: {error}"
+        ) from error
 
     if not isinstance(data, dict):
         raise CalibrationStoreError("calibration document must be a JSON object")
@@ -183,7 +185,9 @@ def load_calibration(path: Path, board_address: str) -> StoredCalibration:
         offsets = data["offsets"]
         if not isinstance(offsets, list) or len(offsets) != 4:
             raise TypeError("offsets must contain four values")
-        created_at = datetime.fromisoformat(str(data["created_at"]).replace("Z", "+00:00"))
+        created_at = datetime.fromisoformat(
+            str(data["created_at"]).replace("Z", "+00:00")
+        )
         if created_at.tzinfo is None:
             raise TypeError("created_at must include a timezone")
         calibration = TareCalibration(

@@ -86,8 +86,10 @@ def find_adapter_path(objects: ManagedObjects, pattern: str | None = None) -> st
         if adapter is None:
             continue
         address = str(adapter.get("Address", ""))
-        if pattern is None or pattern.casefold() == address.casefold() or path.endswith(
-            pattern
+        if (
+            pattern is None
+            or pattern.casefold() == address.casefold()
+            or path.endswith(pattern)
         ):
             return path
     raise AdapterNotFoundError("Bluetooth adapter not found")
@@ -160,9 +162,7 @@ def find_adapter_in_objects(
     return _dbus_module().Interface(obj, ADAPTER_INTERFACE)
 
 
-def find_device(
-    device_address: str, adapter_pattern: str | None = None, bus=None
-):
+def find_device(device_address: str, adapter_pattern: str | None = None, bus=None):
     """Return the D-Bus interface for a device address."""
 
     if bus is None:

@@ -214,8 +214,7 @@ def test_worker_quietly_retries_initially_disconnected_board(caplog) -> None:
     assert isinstance(worker.events.get_nowait(), WorkerStopped)
     assert worker.events.qsize() == 0
     assert caplog.messages == [
-        "Balance board is not connected; waiting for connection: "
-        "board is not connected"
+        "Balance board is not connected; waiting for connection: board is not connected"
     ]
 
 

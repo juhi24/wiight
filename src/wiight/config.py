@@ -75,11 +75,15 @@ class MeasurementSettings:
             self.idle_disconnect_seconds, "measurement.idle_disconnect_seconds"
         )
         if minimum_weight <= 0:
-            raise ConfigError("measurement.minimum_weight_centikilograms must be positive")
+            raise ConfigError(
+                "measurement.minimum_weight_centikilograms must be positive"
+            )
         if stable_duration <= 0:
             raise ConfigError("measurement.stable_duration_seconds must be positive")
         if maximum_stddev <= 0:
-            raise ConfigError("measurement.maximum_stddev_centikilograms must be positive")
+            raise ConfigError(
+                "measurement.maximum_stddev_centikilograms must be positive"
+            )
         if not 0 <= unload_threshold < minimum_weight:
             raise ConfigError(
                 "measurement.unload_threshold_centikilograms must be non-negative "
@@ -197,7 +201,9 @@ def parse_config(data: dict[str, Any]) -> ServiceConfig:
         "logging",
     }
     if unknown_tables:
-        raise ConfigError(f"unknown configuration table(s): {', '.join(sorted(unknown_tables))}")
+        raise ConfigError(
+            f"unknown configuration table(s): {', '.join(sorted(unknown_tables))}"
+        )
 
     board = _table(data, "board", {"address", "adapter"})
     measurement = _table(

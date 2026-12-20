@@ -49,7 +49,6 @@ from wiight.worker import (
     WorkerStopped,
 )
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -98,9 +97,7 @@ class Worker(Protocol):
 class Pairer(Protocol):
     """Define configured-board pairing required by the daemon."""
 
-    def pair(
-        self, address: str, adapter: str | None, *, timeout: float
-    ) -> str:
+    def pair(self, address: str, adapter: str | None, *, timeout: float) -> str:
         """Pair the board and return its BlueZ object path."""
         ...
 
@@ -108,9 +105,7 @@ class Pairer(Protocol):
 class BlueZPairer:
     """Pair balance boards through the BlueZ implementation."""
 
-    def pair(
-        self, address: str, adapter: str | None, *, timeout: float
-    ) -> str:
+    def pair(self, address: str, adapter: str | None, *, timeout: float) -> str:
         """Pair a configured board through BlueZ."""
 
         return bluezutils.pair_balance_board(address, adapter, timeout=timeout)
@@ -143,9 +138,7 @@ class DaemonEngine:
         self.detector = self._create_detector(self.calibration or zero_calibration())
         self._idle_since = None
 
-    def _create_detector(
-        self, calibration: TareCalibration
-    ) -> StableWeightDetector:
+    def _create_detector(self, calibration: TareCalibration) -> StableWeightDetector:
         settings = self.config.measurement
         self.detector = StableWeightDetector(
             MeasurementConfig(
@@ -451,9 +444,7 @@ class DaemonService:
         except (CalibrationError, CalibrationStoreError) as error:
             logger.warning("Tare failed: %s", error)
             self.publisher.publish(
-                tare_status_message(
-                    self.config.mqtt, state="failed", error=str(error)
-                )
+                tare_status_message(self.config.mqtt, state="failed", error=str(error))
             )
             return False
         else:
@@ -461,9 +452,7 @@ class DaemonService:
                 calibration,
                 board_connected=self.engine.state is DaemonState.MEASURING,
             )
-            self.publisher.publish(
-                tare_status_message(self.config.mqtt, state="tared")
-            )
+            self.publisher.publish(tare_status_message(self.config.mqtt, state="tared"))
             logger.info("Tare completed and saved to %s", settings.path)
             return True
         finally:

@@ -239,9 +239,9 @@ sudo systemd-tmpfiles --create /usr/lib/tmpfiles.d/wiight.conf
 
 sudo install -d -m 0750 -o root -g wiight /etc/wiight
 sudo install -m 0640 -o root -g wiight \
-	deploy/wiight.toml.example /etc/wiight/wiight.toml
+    deploy/wiight.toml.example /etc/wiight/wiight.toml
 sudo install -m 0600 -o root -g root \
-	deploy/wiight.env.example /etc/wiight/wiight.env
+    deploy/wiight.env.example /etc/wiight/wiight.env
 sudo install -m 0644 deploy/wiight.service /etc/systemd/system/wiight.service
 ```
 
@@ -252,7 +252,7 @@ Optionally initialize tare as the service user, then start the daemon:
 ```console
 # Optional:
 sudo -u wiight /opt/wiight/venv/bin/wiight tare \
-	--config /etc/wiight/wiight.toml
+    --config /etc/wiight/wiight.toml
 sudo systemctl daemon-reload
 sudo systemctl enable --now wiight.service
 sudo journalctl -u wiight.service -f

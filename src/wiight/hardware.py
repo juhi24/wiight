@@ -109,9 +109,7 @@ def find_configured_balance_board_path(
 
     try:
         objects = bluezutils.get_managed_objects(bus)
-        bluezutils.find_connected_device_path(
-            objects, board_address, adapter_pattern
-        )
+        bluezutils.find_connected_device_path(objects, board_address, adapter_pattern)
     except bluezutils.BlueZLookupError as error:
         raise BalanceBoardNotFoundError(str(error)) from error
     except (ImportError, OSError) as error:
