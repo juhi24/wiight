@@ -14,7 +14,7 @@ from wiight.measurement import TareCalibration
 
 
 def test_cli_help_does_not_import_native_hardware(monkeypatch) -> None:
-    blocked_modules = {"dbus", "gi", "gobject", "xwiimote"}
+    blocked_modules = {"dbus", "gi", "xwiimote"}
     original_import = builtins.__import__
 
     def guarded_import(name, *args, **kwargs):

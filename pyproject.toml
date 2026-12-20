@@ -27,8 +27,6 @@ dependencies = [
 
 [project.optional-dependencies]
 mqtt = ["paho-mqtt>=2,<3"]
-# Only the legacy wiight.wiiweigh flow uses numpy.
-legacy = ["numpy"]
 
 [project.urls]
 Documentation = "https://github.com/juhi24/wiight#readme"
@@ -40,7 +38,7 @@ wiight = "wiight.cli:main"
 
 [dependency-groups]
 dev = [
-  "wiight[legacy,mqtt]",
+  "wiight[mqtt]",
   "coverage>=7",
   "mypy>=1.0",
   "pytest>=8",

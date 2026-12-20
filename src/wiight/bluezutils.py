@@ -142,14 +142,6 @@ def find_connected_device_path(
     return path
 
 
-def find_adapter(pattern: str | None = None, bus=None):
-    """Return the D-Bus interface for a matching Bluetooth adapter."""
-
-    if bus is None:
-        bus = _system_bus()
-    return find_adapter_in_objects(get_managed_objects(bus), pattern, bus)
-
-
 def find_adapter_in_objects(
     objects: ManagedObjects, pattern: str | None = None, bus=None
 ):
@@ -160,16 +152,6 @@ def find_adapter_in_objects(
     path = find_adapter_path(objects, pattern)
     obj = bus.get_object(SERVICE_NAME, path)
     return _dbus_module().Interface(obj, ADAPTER_INTERFACE)
-
-
-def find_device(device_address: str, adapter_pattern: str | None = None, bus=None):
-    """Return the D-Bus interface for a device address."""
-
-    if bus is None:
-        bus = _system_bus()
-    return find_device_in_objects(
-        get_managed_objects(bus), device_address, adapter_pattern, bus
-    )
 
 
 def disconnect_device(
