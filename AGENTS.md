@@ -19,6 +19,7 @@ Read [README.md](README.md) for user-facing installation information and [pyproj
 - Ruff runs with its default rules and line length. Indent with spaces, never tabs; [.editorconfig](.editorconfig) applies this to every file type. Prefer fixing a finding over suppressing it. Where a broad `except Exception` is deliberate, log the exception with its traceback rather than adding `noqa`.
 - Add commits that only reformat code across the codebase to [.git-blame-ignore-revs](.git-blame-ignore-revs).
 - After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock` in the same change.
+- `astral-sh/setup-uv` publishes no floating major tags after `v7`, so `@v10` does not resolve. Pin it to a release's full commit SHA with the version in a trailing comment.
 - The Raspberry Pi deployment uses only pip. [deploy/requirements.txt](deploy/requirements.txt) is a hash-locked `uv export` of the service's runtime dependencies. Regenerate it with the command in its header whenever `uv.lock` changes; CI fails if it is out of date.
 
 ## Docstrings
