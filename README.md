@@ -275,12 +275,20 @@ uv sync
 ```
 
 `uv sync` keeps the system site packages setting of an existing environment.
-Run the tests, type check, and package build:
+Run the formatter, linter, tests, type check, and package build:
 
 ```console
+uv run ruff format
+uv run ruff check
 uv run pytest
 uv run mypy
 uv build
+```
+
+To make `git blame` skip the commit that only reformatted the code, run:
+
+```console
+git config blame.ignoreRevsFile .git-blame-ignore-revs
 ```
 
 Unit tests mock the hardware boundaries and need neither the system bindings,

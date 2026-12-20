@@ -1,0 +1,3 @@
+# Commits that only reformat code; git blame and GitHub skip them.
+# Format with ruff and replace tab indentation with spaces
+7a96a47023e2613ab33b14e20fa9e094ad7ceee6
